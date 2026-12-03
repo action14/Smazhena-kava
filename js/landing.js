@@ -115,10 +115,27 @@
 
   /* Превʼю пакета */
   const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+  const MAX_TITLE = 24; // має збігатися з maxlength у #pack-title
+  const LABEL_W = 152; // ширина, яку займає текст усередині етикетки (сама етикетка 176)
+
+  // Вимірює ширину тексту через canvas (працює й коли крок з превʼю прихований)
+  // і добирає розмір шрифту так, щоб рядок гарантовано вмістився в етикетку.
+  const measureCtx = document.createElement("canvas").getContext("2d");
+  function fitText(text, maxSize, minSize, weight, family) {
+    const widthAt = (size) => { measureCtx.font = `${weight} ${size}px ${family}`; return measureCtx.measureText(text).width; };
+    const full = widthAt(maxSize);
+    if (!full || full <= LABEL_W) return { size: maxSize, attrs: "" };
+    const size = Math.max(minSize, Math.floor((maxSize * LABEL_W) / full * 10) / 10);
+    // Якщо навіть найменший шрифт не вміщається, стискаємо сам рядок.
+    const squeeze = widthAt(size) > LABEL_W ? ` textLength="${LABEL_W}" lengthAdjust="spacingAndGlyphs"` : "";
+    return { size, attrs: squeeze };
+  }
+  const SERIF = '"Source Serif 4", Georgia, serif', SANS = 'Manrope, system-ui, sans-serif';
+
   function renderBag() {
     const bag = checked("bag") || "kraft", accent = checked("accent") || "#C2461E", icon = checked("icon") || "icon-about";
-    const title = trunc($("#pack-title").value.trim() || "Мій пробний мікс", 28);
-    const fs = title.length > 20 ? 14 : title.length > 14 ? 17 : 21;
+    const title = trunc($("#pack-title").value.trim() || "Мій пробний мікс", MAX_TITLE);
+    const t = fitText(title, 21, 11, 600, SERIF);
     const lines = active().map((m) => `${m.pct}% ${BEANS[m.id].name} · ${ROASTS[m.roast - 1].toLowerCase()}`);
     $("#bag-preview").innerHTML = `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M50 52H250L264 378Q265 392 251 392H49Q35 392 36 378Z" fill="${BAG_COLORS[bag]}"/>
@@ -127,13 +144,21 @@
       <rect x="62" y="108" width="176" height="226" rx="14" fill="#f4f0e5"/>
       <rect x="62" y="108" width="176" height="10" rx="5" fill="${esc(accent)}"/>
       <image href="assets/icons/${esc(icon)}.svg" x="120" y="128" width="60" height="58" preserveAspectRatio="xMidYMid meet"/>
-      <text class="serif" x="150" y="214" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#2a1b14">${esc(title)}</text>
-      ${lines.map((l, i) => `<text x="150" y="${244 + i * 14}" text-anchor="middle" font-size="10" fill="#2a1b14" fill-opacity=".85">${esc(l)}</text>`).join("")}
+      <text class="serif" x="150" y="214" text-anchor="middle" font-size="${t.size}" font-weight="600"${t.attrs} fill="#2a1b14">${esc(title)}</text>
+      ${lines.map((l, i) => { const f = fitText(l, 10, 8, 400, SANS); return `<text x="150" y="${244 + i * 14}" text-anchor="middle" font-size="${f.size}"${f.attrs} fill="#2a1b14" fill-opacity=".85">${esc(l)}</text>`; }).join("")}
       <rect x="125" y="312" width="50" height="16" rx="8" fill="${esc(accent)}"/>
       <text x="150" y="324" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">250 г</text>
       ${gift() ? `<rect x="36" y="88" width="228" height="12" fill="${esc(accent)}"/><circle cx="138" cy="86" r="13" fill="${esc(accent)}"/><circle cx="162" cy="86" r="13" fill="${esc(accent)}"/><circle cx="150" cy="90" r="7" fill="#000" fill-opacity=".25"/>` : ""}
     </svg>`;
   }
+  // Лічильник символів під полем назви
+  function updateTitleCount() {
+    const left = MAX_TITLE - $("#pack-title").value.length;
+    $("#pack-title-count").textContent = `Не більше ${MAX_TITLE} символів, залишилось: ${Math.max(0, left)}`;
+  }
+  $("#pack-title").addEventListener("input", updateTitleCount);
+  updateTitleCount();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderBag); // перерахунок після завантаження шрифтів
   $("#pack-form").addEventListener("input", renderBag);
   $("#pack-form").addEventListener("change", renderBag);
   $("#pack-form").addEventListener("submit", (e) => e.preventDefault());
