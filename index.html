@@ -135,7 +135,12 @@
         <div class="page-wrap grid items-center gap-8 py-10 md:grid-cols-2 lg:grid-cols-[7fr_5fr] lg:gap-14 lg:py-16">
           <div>
             <p class="text-sm font-semibold uppercase tracking-widest text-accent">Смажена кава · Modern Blend</p>
-            <h1 id="hero-title" class="mt-3 font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl"><span lang="en">Create your very own mix.</span></h1>
+            <h1 id="hero-title" class="relative mt-3 font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">
+              <!-- Повний текст завжди в розмітці: тримає місце, читається скрінрідерами, видно без JS -->
+              <span id="slogan-static" lang="en">Create your very own mix.</span>
+              <!-- Сюди Typed.js друкує слоган -->
+              <span id="slogan-typed" lang="en" class="absolute inset-0" aria-hidden="true"></span>
+            </h1>
             <p class="mt-5 max-w-xl text-lg text-espresso/80">Зберіть власну суміш: оберіть зерна, ступінь обсмаження кожного та упаковку. Перший пробний мікс зі знижкою 20%.</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href="#how" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-espresso px-8 py-3 font-semibold text-cream transition hover:bg-black active:scale-[.98]">Як це працює</a>
@@ -1067,9 +1072,11 @@
     <div id="toast" role="status" aria-live="polite" data-show="false" class="fixed bottom-5 left-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 rounded-2xl bg-espresso px-5 py-3 text-center font-medium text-cream shadow-xl"></div>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12/dist/typed.umd.js" defer></script>
     <script src="js/landing.js" defer></script>
     <script src="js/slider.js" defer></script>
     <script src="js/packaging-zoom.js" defer></script>
+    <script src="js/hero-typing.js" defer></script>
     <script src="js/validation.js" defer></script>
   </body>
 </html>
