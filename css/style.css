@@ -295,3 +295,9 @@ dialog::backdrop {
 .top-mixes-swiper .swiper-slide {
   height: auto;
 }
+
+/* Курсор Typed.js у слогані: колір акценту, без розтягування рядка */
+.typed-cursor {
+  color: var(--accent);
+  font-weight: 300;
+}
