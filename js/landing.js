@@ -107,6 +107,8 @@
     const desc = active().map((m) => `${m.pct}% ${BEANS[m.id].name} (${ROASTS[m.roast - 1].toLowerCase()})`).join(" · ");
     $("#done-summary").textContent = `«${title}»: ${desc}. Пакет: ${BAG_NAMES[checked("bag")].toLowerCase()}${gift() ? ", із подарунковою стрічкою" : ""}.`;
     $("#done-total").textContent = fmt(Math.round((base() + extra()) * DISCOUNT) + (gift() ? GIFT_PRICE : 0));
+    renderBag();
+    $("#done-bag").innerHTML = $("#bag-preview").innerHTML; // той самий пакет, що користувач бачив на кроці «Упаковка»
     show(3);
   });
   $("#restart").addEventListener("click", () => show(1));
